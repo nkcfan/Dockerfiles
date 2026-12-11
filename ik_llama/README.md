@@ -7,18 +7,17 @@ libraries. No model, compiler, SSH server, guest agent, or systemd is included.
 
 ## Build
 
-From the repository root, **on the target x86-64 CPU**:
+From the repository root, on an x86-64 Docker builder:
 
 ```sh
 docker build -t ik-llama:cpu ./ik_llama
 ```
 
-`GGML_NATIVE=ON` intentionally tunes the binaries to the build machine, with
-AVX2, AVX-VNNI, and FMA enabled. The CPU must support these instructions.
-When using a VM, ensure the hypervisor exposes the required CPU features.
-Do not build with CPU emulation or on a different CPU and assume the image
-will work on the deployment machine. This is not a portable multi-architecture
-image.
+`GGML_NATIVE=OFF` prevents the builder's CPU from determining the instruction
+set. AVX, AVX2, AVX-VNNI, FMA, and F16C are explicitly enabled; the deployment
+CPU must support them. When using a VM, ensure the hypervisor exposes these
+features. The published image is Linux amd64 only, not a generic x86-64 or
+multi-architecture image.
 
 The source revision is pinned in the Dockerfile. To deliberately override it:
 
@@ -46,10 +45,36 @@ APT packages remain unpinned and resolve during each uncached package-install
 step; Renovate does not propose individual package updates. Models are external
 and are not managed by Renovate.
 
-Updates inherit the repository's existing automerge policy. This image has no
-build/publish workflow yet, so the existing CI does not validate or publish it.
-Rebuild on the target CPU and test server/benchmark compatibility before
-deploying an updated image.
+Updates inherit the repository's existing automerge policy and run the image
+build and runtime packaging checks before the shared `image-checks` gate can pass.
+
+## GitHub Packages
+
+[The workflow](../.github/workflows/ik-llama.yml) is called by the shared image
+workflow on PRs and pushes to `main`, and also supports manual dispatch:
+
+- PRs build Linux amd64 and verify image architecture, the non-root user, absence
+  of build tools, and shared-library resolution for both binaries without
+  registry credentials or publishing. The binaries are not executed because
+  hosted runners do not guarantee AVX-VNNI support; inference needs validation
+  on a compatible CPU.
+- Main builds export the checked image, then a separate job publishes that exact
+  image using `GITHUB_TOKEN` with `packages: write`. No extra secret is needed.
+- Tags are `ghcr.io/<owner>/ik_llama:latest`, the full repository commit SHA,
+  and `<sha>-run-<run-id>-<attempt>`. Retries may overwrite the commit tag.
+  Rerunning an old main workflow can move `latest` backward.
+
+The package appears only after the first successful publication following
+merge. Make the GHCR package public in its package settings for anonymous pulls;
+new packages may be private even when the repository is public.
+
+```sh
+docker pull ghcr.io/<owner>/ik_llama:latest
+```
+
+Replace `ik-llama:cpu` in the run and benchmark commands below with that image
+to use the published build. Keep model files outside the image. Verify inference
+with your model and CPU before relying on an unattended deployment.
 
 ## Run
 
