@@ -17,10 +17,12 @@ RUN git init . \
 RUN cmake -S . -B build \
         -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_SHARED_LIBS=OFF \
-        -DGGML_NATIVE=ON \
+        -DGGML_NATIVE=OFF \
+        -DGGML_AVX=ON \
         -DGGML_AVX2=ON \
         -DGGML_AVXVNNI=ON \
         -DGGML_FMA=ON \
+        -DGGML_F16C=ON \
         -DLLAMA_BUILD_TESTS=OFF \
     && cmake --build build --parallel "${BUILD_JOBS}" \
         --target llama-server llama-bench

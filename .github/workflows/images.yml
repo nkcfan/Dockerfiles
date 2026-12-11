@@ -26,8 +26,14 @@ jobs:
       contents: read
       packages: write
 
+  ik-llama:
+    uses: ./.github/workflows/ik-llama.yml
+    permissions:
+      contents: read
+      packages: write
+
   image-checks:
-    needs: [caddy, lazydocker]
+    needs: [caddy, lazydocker, ik-llama]
     if: always()
     runs-on: ubuntu-latest
     steps:
