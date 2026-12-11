@@ -1,4 +1,4 @@
-FROM debian:trixie-slim AS build
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build
 
 ARG IK_LLAMA_REVISION=8863ed2df2b5484f71ef928eaffdc5e498a5c2dc
 ARG BUILD_JOBS=8
@@ -25,7 +25,7 @@ RUN cmake -S . -B build \
     && cmake --build build --parallel "${BUILD_JOBS}" \
         --target llama-server llama-bench
 
-FROM debian:trixie-slim AS runtime
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS runtime
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 libstdc++6 \
