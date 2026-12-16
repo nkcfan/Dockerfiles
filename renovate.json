@@ -51,12 +51,6 @@
       "enabled": true
     },
     {
-      "matchDepNames": ["ikawrakow/ik_llama.cpp"],
-      "schedule": ["before 6am"],
-      "timezone": "America/Los_Angeles",
-      "updateNotScheduled": false
-    },
-    {
       "matchManagers": ["dockerfile"],
       "matchPackageNames": ["debian"],
       "pinDigests": true
