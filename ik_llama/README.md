@@ -35,9 +35,8 @@ Compilation uses eight jobs; override with `--build-arg BUILD_JOBS=4` if needed.
 - Debian `trixie-slim`: proposes digest pins for both stages, then updates those
   digests when the tag changes. This does not switch Debian release codenames.
 - `IK_LLAMA_REVISION`: updates the pinned full commit SHA to track upstream
-  `main`, not just tagged releases. PR creation and normal branch updates are
-  limited to midnight to 6am America/Los_Angeles each day, when Renovate runs.
-  This batches commits between windows, not a strict one-PR-per-day limit.
+  `main`, not just tagged releases. Renovate can open or refresh a source PR
+  whenever it runs. There is no daily PR limit.
 
 Dockerfile dependency updates are enabled only for this image; other Dockerfiles
 may be scanned, but their updates are disabled. Caddy's custom manager is unchanged.
