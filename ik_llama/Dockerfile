@@ -1,6 +1,6 @@
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
 
-ARG IK_LLAMA_REVISION=6f74eb1df2745a9fac7ea1c73697d77cffe8ddc2
+ARG IK_LLAMA_REVISION=0a394f92f9a8c0d73fad6e900faef6ead4791131
 ARG BUILD_JOBS=8
 
 RUN apt-get update \
